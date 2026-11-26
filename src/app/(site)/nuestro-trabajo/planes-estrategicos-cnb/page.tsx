@@ -1,3 +1,5 @@
+export const revalidate = 21600;
+
 import { SimplePageView } from "@/components/site/simple-page-view";
 import { getSimplePageByPath } from "@/lib/data";
 

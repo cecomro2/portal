@@ -1,3 +1,5 @@
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { PageHeader } from "@/components/site/page-header";

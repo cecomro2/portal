@@ -1,3 +1,5 @@
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/site/page-header";
 import { PostCard } from "@/components/site/post-card";

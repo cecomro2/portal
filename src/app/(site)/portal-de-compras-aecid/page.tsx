@@ -1,3 +1,5 @@
+export const revalidate = 3600;
+
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/site/page-header";
 import { PostingRow } from "@/components/site/posting-row";

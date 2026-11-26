@@ -1,3 +1,5 @@
+export const revalidate = 21600;
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

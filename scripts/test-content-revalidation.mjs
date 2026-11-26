@@ -21,6 +21,7 @@ const db = { from(table) {
   function result() {
     if (fail) return { data: null, error: { message: "fallo simulado" } };
     if (table === "posts") return { data: operation === "insert" ? { id: "new" } : previous, error: null };
+    if (table === "simple_pages" && operation === "select") return { data: previous, error: null };
     return { data: null, error: null };
   }
   return query;
@@ -75,7 +76,26 @@ for (const [pattern, pathname] of [["/(site)/noticias/categoria/[slug]", "/notic
   const implicit = await getImplicitTags(`${pattern}/page`, pathname);
   assert.ok(implicit.tags.includes(`_N_T_${pattern}/page`), `El patrón no coincide con las etiquetas de Next: ${pattern}`);
 }
+const simplePages = await load("src/lib/actions/simple-pages.ts", {
+  ...deps, "@/lib/auth": { getCurrentAdmin: async () => true },
+});
+previous = { title: "Circuito", path: "/turismo/circuito", parent_href: "#turismo", sort_order: 1, is_active: true };
+const simpleInput = { ...previous, id: "page-id", content: "<p>Nuevo contenido</p>" };
+paths.length = 0;
+assert.equal((await simplePages.saveSimplePage(simpleInput)).ok, true);
+assert.deepEqual(paths, [[previous.path]]);
+paths.length = 0;
+assert.equal((await simplePages.saveSimplePage({ ...simpleInput, title: "Otro título" })).ok, true);
+assert.deepEqual(paths, [["/", "layout"]]);
+paths.length = 0;
+assert.equal((await simplePages.saveSimplePage({ ...simpleInput, id: undefined, is_active: false })).ok, true);
+assert.deepEqual(paths, []);
+
 const layout = await readFile("src/app/(site)/layout.tsx", "utf8");
 assert.ok(layout.includes('dynamic = "force-static"'));
-assert.ok(layout.includes("revalidate = 3600"));
-console.log("PASS: publicar, editar, despublicar, cambiar categoría, eliminar, visiones/documentos; patrones reales de Next y caché de una hora conservada.");
+assert.ok(!layout.includes("export const revalidate"));
+for (const route of ["[slug]", "[...slug]"]) {
+  assert.match(await readFile(`src/app/(site)/${route}/page.tsx`, "utf8"), /export const revalidate = 21600/);
+}
+assert.match(await readFile("src/app/(site)/page.tsx", "utf8"), /export const revalidate = 3600/);
+console.log("PASS: invalidaciones de noticias y visiones, caché de seis horas en detalles y una hora en Inicio.");
