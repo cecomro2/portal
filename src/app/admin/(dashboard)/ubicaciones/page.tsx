@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -82,8 +84,10 @@ export default function UbicacionesAdminPage() {
         {loading ? (
           <p className="text-sm text-muted">Cargando…</p>
         ) : items.length ? (
+          <PagedList items={items}>
+            {(pageItems) => (
           <ul className="space-y-2">
-            {items.map((l) => (
+            {pageItems.map((l) => (
               <li
                 key={l.id}
                 className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white p-3"
@@ -101,6 +105,8 @@ export default function UbicacionesAdminPage() {
               </li>
             ))}
           </ul>
+            )}
+          </PagedList>
         ) : (
           <EmptyState message="No hay ubicaciones. Agrega la primera." />
         )}

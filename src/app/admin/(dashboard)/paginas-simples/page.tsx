@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Copy, Pencil, Plus, Trash2, X } from "lucide-react";
@@ -343,8 +345,10 @@ export default function SimplePagesAdminPage() {
         {loading ? (
           <p className="text-sm text-muted">Cargando…</p>
         ) : pages.length ? (
+          <PagedList items={pages}>
+            {(pageItems) => (
           <ul className="space-y-2">
-            {pages.map((p) => (
+            {pageItems.map((p) => (
               <li
                 key={p.id}
                 className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white p-3"
@@ -382,6 +386,8 @@ export default function SimplePagesAdminPage() {
               </li>
             ))}
           </ul>
+            )}
+          </PagedList>
         ) : (
           <EmptyState message="No hay páginas simples." />
         )}

@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
@@ -199,8 +201,10 @@ export function PersonManager({
       {loading ? (
         <p className="text-sm text-muted">Cargando…</p>
       ) : items.length ? (
+        <PagedList items={items}>
+          {(pageItems) => (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((p) => (
+          {pageItems.map((p) => (
             <div
               key={p.id}
               className="flex items-center gap-3 rounded-xl border border-line bg-white p-4"
@@ -242,6 +246,8 @@ export function PersonManager({
             </div>
           ))}
         </div>
+          )}
+        </PagedList>
       ) : (
         <EmptyState message="No hay registros. Agrega el primero." />
       )}

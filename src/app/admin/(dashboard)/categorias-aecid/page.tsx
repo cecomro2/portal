@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -86,8 +88,10 @@ export default function CategoriasAecidAdminPage() {
         {loading ? (
           <p className="text-sm text-muted">Cargando…</p>
         ) : items.length ? (
+          <PagedList items={items}>
+            {(pageItems) => (
           <ul className="space-y-2">
-            {items.map((c) => (
+            {pageItems.map((c) => (
               <li
                 key={c.id}
                 className="flex items-center justify-between gap-3 rounded-lg border border-line bg-white p-3"
@@ -105,6 +109,8 @@ export default function CategoriasAecidAdminPage() {
               </li>
             ))}
           </ul>
+            )}
+          </PagedList>
         ) : (
           <EmptyState message="No hay categorías. Agrega la primera." />
         )}

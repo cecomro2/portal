@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -455,8 +457,10 @@ export default function VisionPaisAdminPage() {
           {loading ? (
             <p className="text-sm text-muted">Cargando…</p>
           ) : visions.length ? (
+            <PagedList items={visions}>
+              {(pageItems) => (
             <ul className="space-y-2">
-              {visions.map((v) => (
+              {pageItems.map((v) => (
                 <li
                   key={v.id}
                   className={`flex items-center justify-between gap-2 rounded-lg border p-3 ${
@@ -490,6 +494,8 @@ export default function VisionPaisAdminPage() {
                 </li>
               ))}
             </ul>
+              )}
+            </PagedList>
           ) : (
             <EmptyState message="No hay visiones." />
           )}

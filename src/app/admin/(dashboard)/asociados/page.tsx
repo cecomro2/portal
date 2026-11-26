@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2, X } from "lucide-react";
@@ -205,8 +207,10 @@ export default function AsociadosAdminPage() {
         <p className="text-sm text-muted">Cargando…</p>
       ) : items.length ? (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <PagedList items={items}>
+            {(pageItems) => (
           <ul className="divide-y divide-line">
-            {items.map((a) => (
+            {pageItems.map((a) => (
               <li
                 key={a.id}
                 className="flex items-center justify-between gap-3 p-4"
@@ -250,6 +254,8 @@ export default function AsociadosAdminPage() {
               </li>
             ))}
           </ul>
+            )}
+          </PagedList>
         </div>
       ) : (
         <EmptyState message="No hay asociados ni aliados." />

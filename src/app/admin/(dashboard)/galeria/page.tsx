@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -235,8 +237,10 @@ export default function GaleriaAdminPage() {
       {loading ? (
         <p className="text-sm text-muted">Cargando…</p>
       ) : filtered.length ? (
+        <PagedList items={filtered} key={JSON.stringify([query, sortOrder, sizeFilter, typeFilter])}>
+          {(pageItems) => (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-          {filtered.map((m) => (
+          {pageItems.map((m) => (
             <div
               key={m.id}
               className="overflow-hidden rounded-xl border border-line bg-white"
@@ -317,6 +321,8 @@ export default function GaleriaAdminPage() {
             </div>
           ))}
         </div>
+          )}
+        </PagedList>
       ) : (
         <EmptyState message="No hay recursos que coincidan." />
       )}

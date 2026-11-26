@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Pencil, Plus, Search, Trash2, X } from "lucide-react";
@@ -422,8 +424,10 @@ export function PostingManager({
         <p className="text-sm text-muted">Cargando…</p>
       ) : filtered.length ? (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <PagedList items={filtered} key={JSON.stringify([query, dateFilter])}>
+            {(pageItems) => (
           <ul className="divide-y divide-line">
-            {filtered.map((p) => {
+            {pageItems.map((p) => {
               const status = postingStatus(p);
               return (
                 <li
@@ -485,6 +489,8 @@ export function PostingManager({
               );
             })}
           </ul>
+            )}
+          </PagedList>
         </div>
       ) : (
         <EmptyState message="No hay registros que coincidan." />

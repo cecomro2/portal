@@ -1,5 +1,7 @@
 "use client";
 
+import { PagedList } from "@/components/admin/paged-list";
+
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Pencil, Plus, Search, Trash2, X } from "lucide-react";
@@ -377,8 +379,10 @@ export default function NoticiasAdminPage() {
         <p className="text-sm text-muted">Cargando…</p>
       ) : filtered.length ? (
         <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <PagedList items={filtered} key={JSON.stringify([query, dateFilter, categoryFilter])}>
+            {(pageItems) => (
           <ul className="divide-y divide-line">
-            {filtered.map((p) => {
+            {pageItems.map((p) => {
               const cat = categories.find((c) => c.id === p.category_id);
               return (
                 <li
@@ -429,6 +433,8 @@ export default function NoticiasAdminPage() {
               );
             })}
           </ul>
+            )}
+          </PagedList>
         </div>
       ) : (
         <EmptyState message="No hay noticias que coincidan." />
