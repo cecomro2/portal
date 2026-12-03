@@ -11,7 +11,7 @@ import {
   FolderOpen,
   Globe,
   Image as ImageIcon,
-  Key,
+  ChevronUp,
   LayoutDashboard,
   Layers,
   LogOut,
@@ -37,7 +37,6 @@ const groups: NavGroup[] = [
     label: "General",
     items: [
       { href: "/admin", label: "Panel", icon: LayoutDashboard },
-      { href: "/admin/contrasena", label: "Cambiar contraseña", icon: Key },
     ],
   },
   {
@@ -152,14 +151,19 @@ export function AdminShell({
       </nav>
 
       <div className="border-t border-white/10 p-3">
-        <div className="mb-2 flex items-center gap-2 px-2">
+        <details className="group relative">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-2 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white">
             {email?.charAt(0).toUpperCase() ?? "A"}
           </span>
           <span className="min-w-0 flex-1 truncate text-xs text-primary-100">
-            {email}
+            {email || "Mi cuenta"}
           </span>
-        </div>
+          <ChevronUp size={16} className="shrink-0 text-white group-open:rotate-180" />
+          </summary>
+          <div className="absolute inset-x-0 bottom-full z-10 mb-2 space-y-1 rounded-xl border border-white/20 bg-primary-900 p-1">
+            <Link href="/admin/perfil" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setOpen(false); }} className="block rounded-lg px-3 py-2 text-sm text-white hover:bg-white/10">Perfil</Link>
+            <Link href="/admin/contrasena" onClick={(event) => { event.currentTarget.closest("details")?.removeAttribute("open"); setOpen(false); }} className="block rounded-lg px-3 py-2 text-sm text-white hover:bg-white/10">Ajustes</Link>
         <button
           type="button"
           onClick={signOut}
@@ -168,6 +172,8 @@ export function AdminShell({
           <LogOut size={17} />
           Cerrar sesión
         </button>
+          </div>
+        </details>
       </div>
     </div>
   );
@@ -211,14 +217,6 @@ export function AdminShell({
               Ver sitio web
             </Link>
           </div>
-          <button
-            type="button"
-            onClick={signOut}
-            className="flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-xs font-medium text-muted transition hover:border-primary-300 hover:text-primary-700 lg:hidden"
-          >
-            <LogOut size={14} />
-            Salir
-          </button>
         </header>
 
         <main className="p-4 lg:p-8">{children}</main>

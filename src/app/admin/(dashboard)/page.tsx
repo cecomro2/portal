@@ -6,6 +6,7 @@ import {
   Newspaper,
   ShoppingCart,
   Users,
+  ListOrdered,
 } from "lucide-react";
 import { createServiceSupabase } from "@/lib/supabase/server";
 import { AdminPageHeader, Card } from "@/components/admin/ui";
@@ -13,6 +14,7 @@ import { postingSection } from "@/lib/posting-sections";
 import type { Posting } from "@/lib/types";
 
 const quickLinks = [
+  { href: "/admin/trayectoria", label: "Desarrollamos e Impulsamos", icon: ListOrdered },
   { href: "/admin/banner", label: "Banner de inicio", icon: ImageIcon },
   { href: "/admin/vacantes", label: "Vacantes AECID", icon: Briefcase },
   { href: "/admin/vacantes-generales", label: "Vacantes", icon: Briefcase },

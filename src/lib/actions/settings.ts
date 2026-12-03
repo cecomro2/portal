@@ -13,7 +13,10 @@ export async function saveSiteSetting(
     const supabase = createServiceSupabase();
     const { error } = await supabase.from("site_settings").upsert({ key, value });
     if (error) return { ok: false, error: error.message };
-    revalidatePath("/");
+    revalidatePath(
+      key === "timeline_desarrollamos" || key === "timeline_impulsamos"
+        ? "/nosotros/quienes-somos" : "/",
+    );
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Error" };
