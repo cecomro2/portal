@@ -18,7 +18,8 @@ export function TimelineEditor({ developed, promoted }: { developed: TimelineEnt
   const [section, setSection] = useState<TimelineSection>("desarrollamos");
   return (
     <div className="space-y-4">
-      <div role="tablist" aria-label="Líneas de tiempo" className="grid max-w-md grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
+      <div className="flex items-center gap-2">
+      <div role="tablist" aria-label="Líneas de tiempo" className="inline-grid min-w-0 grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-1">
         {sections.map(({ id, label }, index) => (
           <button key={id} id={`tab-${id}`} type="button" role="tab"
             aria-controls={`panel-${id}`} aria-selected={section === id} tabIndex={section === id ? 0 : -1}
@@ -34,6 +35,11 @@ export function TimelineEditor({ developed, promoted }: { developed: TimelineEnt
           >{label}</button>
         ))}
       </div>
+      <button type="submit" form={`timeline-form-${section}`} className={`${button} inline-flex shrink-0 items-center gap-1 px-2 sm:gap-2 sm:px-3`}>
+        <Plus size={16} aria-hidden="true" />
+        <span className="sm:hidden">Agregar</span><span className="hidden sm:inline">Agregar entrada</span>
+      </button>
+      </div>
       {sections.map(({ id }, index) => (
         <div key={id} id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={section !== id}>
           <TimelineForm section={id} entries={index === 0 ? developed : promoted} />
@@ -47,6 +53,8 @@ const button = "rounded-lg border border-line bg-white px-3 py-2 text-sm font-me
 
 function TimelineForm({ section, entries }: { section: TimelineSection; entries: TimelineEntry[] }) {
   const [rows, setRows] = useState<Row[]>(() => entries.map((entry, index) => ({ ...entry, orderKey: -index - 1, detailText: entry.details.join("\n") })));
+  const saved = useRef(new Map(entries.map((entry, index) => [-index - 1, entry])));
+  const busy = useRef(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
@@ -64,47 +72,73 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
     setRows((current) => current.map((row, i) => i === index ? { ...row, ...patch } : row));
   }
   function move(index: number, target: number) {
-    if (target < 0 || target >= rows.length || index === target) return;
-    setRows((current) => {
-      const updated = [...current];
-      const [row] = updated.splice(index, 1);
-      updated.splice(target, 0, row);
-      return updated;
-    });
-    setMessage(`Entrada movida a la posición ${target + 1} de ${rows.length}. Guarda para publicar el orden.`);
+    if (busy.current || target < 0 || target >= rows.length || index === target) return;
+    const updated = [...rows];
+    const [row] = updated.splice(index, 1);
+    updated.splice(target, 0, row);
+    const publishedOrder = (items: Row[]) => items.filter((item) => saved.current.has(item.orderKey)).map((item) => item.orderKey).join(",");
+    if (publishedOrder(rows) === publishedOrder(updated)) {
+      setRows(updated);
+      return;
+    }
+    void persist(updated, saved.current, "Orden guardado.", rows);
   }
-  async function save() {
-    const value = rows.map(({ period, title, detailText, highlightPeriod }) => ({
-      period: period.trim(), title: title.trim(),
-      highlightPeriod: highlightPeriod === true,
-      details: detailText.split("\n").map((line) => line.trim()).filter(Boolean),
-    }));
-    if (value.some((entry) => !entry.period || !entry.title)) {
+  function save(row: Row) {
+    const entry: TimelineEntry = {
+      period: row.period.trim(), title: row.title.trim(),
+      highlightPeriod: row.highlightPeriod === true,
+      details: row.detailText.split("\n").map((line) => line.trim()).filter(Boolean),
+    };
+    if (!entry.period || !entry.title) {
       setMessage("Completa el período y título de cada entrada.");
       return;
     }
+    const next = new Map(saved.current).set(row.orderKey, entry);
+    void persist(rows, next, "Entrada guardada.");
+  }
+  function remove(row: Row) {
+    if (busy.current) return;
+    const remaining = rows.filter((item) => item.orderKey !== row.orderKey);
+    if (!saved.current.has(row.orderKey)) {
+      setRows(remaining);
+      return;
+    }
+    if (!window.confirm(`¿Quitar «${row.title}» de la línea de tiempo pública?`)) return;
+    const next = new Map(saved.current);
+    next.delete(row.orderKey);
+    void persist(remaining, next, "Entrada eliminada.", rows);
+  }
+  async function persist(order: Row[], next: Map<number, TimelineEntry>, success: string, rollback?: Row[]) {
+    if (busy.current) return;
+    busy.current = true;
+    const value = order.flatMap(({ orderKey }) => next.has(orderKey) ? [next.get(orderKey)!] : []);
+    if (rollback) setRows(order);
     setSaving(true);
-    setMessage("");
+    setMessage("Guardando…");
     try {
       const result = await saveSiteSetting(`timeline_${section}`, JSON.stringify(value));
-      setMessage(result.ok ? "Cambios publicados en Quiénes Somos." : result.error ?? "No se pudo guardar.");
+      if (!result.ok) throw new Error(result.error ?? "No se pudo guardar.");
+      saved.current = next;
+      setMessage(success);
     } catch {
+      if (rollback) setRows(rollback);
       setMessage("No se pudo guardar. Intenta de nuevo.");
     } finally {
+      busy.current = false;
       setSaving(false);
     }
   }
   return (
-    <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+    <form id={`timeline-form-${section}`} onSubmit={(event) => {
+      event.preventDefault();
+      if (busy.current) return;
+      const orderKey = ++nextId;
+      setRows((current) => [{ orderKey, period: "", title: "", details: [], detailText: "" }, ...current]);
+      setMessage("");
+    }} onKeyDown={(event) => {
+      if (event.key === "Enter" && event.target instanceof HTMLInputElement && event.target.type === "text") event.preventDefault();
+    }}>
       <fieldset ref={list} disabled={saving} className="space-y-2">
-        <button type="button" className={`${button} mb-2 inline-flex items-center gap-2`} onClick={() => {
-          const orderKey = ++nextId;
-          setRows((current) => [{ orderKey, period: "", title: "", details: [], detailText: "" }, ...current]);
-          setMessage("");
-        }}>
-          <Plus size={16} aria-hidden="true" />
-          Agregar entrada
-        </button>
         {rows.length > 1 && <p className="mb-3 text-sm text-muted">Arrastra desde el asa para ordenar. Con el teclado, enfoca el asa y usa ↑ o ↓.</p>}
         {rows.length === 0 && <p className="text-sm text-muted">Agrega una entrada para comenzar.</p>}
         {rows.map((row, index) => (
@@ -155,15 +189,13 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
               </label>
               <label className="text-sm sm:col-span-2">Detalles (uno por línea)<textarea className={inputClass} rows={3} value={row.detailText} onChange={(e) => update(index, { detailText: e.target.value })} /></label>
               <div className="flex flex-wrap gap-2 sm:col-span-2">
-                <button type="button" className={button} onClick={() => setRows(rows.filter((_, i) => i !== index))}>Quitar entrada</button>
+                <button type="button" className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" onClick={() => save(row)}>Guardar entrada</button>
+                <button type="button" className={button} onClick={() => remove(row)}>Quitar entrada</button>
               </div>
             </div>
           </details>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2 pt-2">
-          <button className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Guardando…" : "Guardar cambios"}</button>
-        </div>
       </fieldset>
       <p role="status" className="mt-3 text-sm text-ink">{message}</p>
     </form>
