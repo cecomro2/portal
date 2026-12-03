@@ -8,6 +8,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export interface TimelineEntry {
   period: string;
+  highlightPeriod?: boolean;
   title: string;
   details: string[];
 }
@@ -63,7 +64,9 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
             {/* Punto */}
             <span className="absolute left-5 top-1.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-primary-600 bg-white" />
 
-            <span className="block text-xs font-bold uppercase tracking-wider text-accent-500">
+            <span className={entry.highlightPeriod === true
+              ? "inline-block rounded-md bg-green-700 px-2 py-1 text-xs font-bold uppercase tracking-wider text-white"
+              : "block text-xs font-bold uppercase tracking-wider text-accent-500"}>
               {entry.period}
             </span>
             <h3 className="mt-1 text-base font-semibold leading-snug text-primary-800">

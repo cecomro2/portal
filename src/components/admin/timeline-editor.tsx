@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { GripVertical } from "lucide-react";
+import { GripVertical, Plus } from "lucide-react";
 import { inputClass } from "@/components/admin/ui";
 import { saveSiteSetting } from "@/lib/actions/settings";
 import type { TimelineEntry } from "@/components/site/timeline";
@@ -74,8 +74,9 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
     setMessage(`Entrada movida a la posición ${target + 1} de ${rows.length}. Guarda para publicar el orden.`);
   }
   async function save() {
-    const value = rows.map(({ period, title, detailText }) => ({
+    const value = rows.map(({ period, title, detailText, highlightPeriod }) => ({
       period: period.trim(), title: title.trim(),
+      highlightPeriod: highlightPeriod === true,
       details: detailText.split("\n").map((line) => line.trim()).filter(Boolean),
     }));
     if (value.some((entry) => !entry.period || !entry.title)) {
@@ -96,6 +97,14 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
   return (
     <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
       <fieldset ref={list} disabled={saving} className="space-y-2">
+        <button type="button" className={`${button} mb-2 inline-flex items-center gap-2`} onClick={() => {
+          const orderKey = ++nextId;
+          setRows((current) => [{ orderKey, period: "", title: "", details: [], detailText: "" }, ...current]);
+          setMessage("");
+        }}>
+          <Plus size={16} aria-hidden="true" />
+          Agregar entrada
+        </button>
         {rows.length > 1 && <p className="mb-3 text-sm text-muted">Arrastra desde el asa para ordenar. Con el teclado, enfoca el asa y usa ↑ o ↓.</p>}
         {rows.length === 0 && <p className="text-sm text-muted">Agrega una entrada para comenzar.</p>}
         {rows.map((row, index) => (
@@ -133,13 +142,17 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
                 move(index, index + (event.key === "ArrowUp" ? -1 : 1));
               }}
             ><GripVertical size={20} aria-hidden="true" /></button>
-          <details className="min-w-0 flex-1">
+          <details className="min-w-0 flex-1" open={row.orderKey > 0 || undefined}>
             <summary className="cursor-pointer break-words px-4 py-3 text-sm font-semibold text-primary-800">
-              {row.period && <span className="mr-3 font-normal text-muted">{row.period}</span>}{row.title || "Nueva entrada"}
+              {row.period && <span className={row.highlightPeriod ? "mr-3 inline-block rounded-md bg-green-700 px-2 py-0.5 text-xs text-white" : "mr-3 font-normal text-muted"}>{row.period}</span>}{row.title || "Nueva entrada"}
             </summary>
             <div className="grid gap-3 border-t border-line p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
               <label className="text-sm">Período<input className={inputClass} value={row.period} onChange={(e) => update(index, { period: e.target.value })} /></label>
               <label className="text-sm">Título<input className={inputClass} value={row.title} onChange={(e) => update(index, { title: e.target.value })} /></label>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2">
+                <input type="checkbox" checked={row.highlightPeriod === true} onChange={(e) => update(index, { highlightPeriod: e.target.checked })} />
+                Destacar período con fondo verde
+              </label>
               <label className="text-sm sm:col-span-2">Detalles (uno por línea)<textarea className={inputClass} rows={3} value={row.detailText} onChange={(e) => update(index, { detailText: e.target.value })} /></label>
               <div className="flex flex-wrap gap-2 sm:col-span-2">
                 <button type="button" className={button} onClick={() => setRows(rows.filter((_, i) => i !== index))}>Quitar entrada</button>
@@ -149,10 +162,6 @@ function TimelineForm({ section, entries }: { section: TimelineSection; entries:
           </div>
         ))}
         <div className="flex flex-wrap gap-2 pt-2">
-          <button type="button" className={button} onClick={() => {
-            const orderKey = ++nextId;
-            setRows([...rows, { orderKey, period: "", title: "", details: [], detailText: "" }]);
-          }}>Agregar entrada</button>
           <button className="rounded-lg bg-primary-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{saving ? "Guardando…" : "Guardar cambios"}</button>
         </div>
       </fieldset>
