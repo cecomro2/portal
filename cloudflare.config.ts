@@ -8,6 +8,7 @@ export default defineConfig({
   worker: defineWorker({
     ...cache,
     name: "cecomro-preview",
+    domains: ["preview.cecomro.com", "cecomro.com", "www.cecomro.com"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-26",
     assets: {
@@ -21,3 +22,7 @@ export default defineConfig({
     },
   }),
 });
+ 
+
+
+
