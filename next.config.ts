@@ -42,6 +42,11 @@ const postRedirects: { source: string; destination: string; permanent: true }[] 
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      ...(process.env.R2_PUBLIC_URL ? [{
+        source: "/uploads/:path*",
+        destination: `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/migration-public/uploads/:path*`,
+        permanent: false,
+      }] : []),
       ...postRedirects,
       {
         source: "/nuestro-trabajo/proyectos-de-cooperacion",
